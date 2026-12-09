@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เกมยิงเป้าความรู้ — สมิงพระรามอาสา</title>
+  <style>
+    :root {
+      --navy: #30366f;
+      --purple: #725ac7;
+      --pink: #ed739f;
+      --orange: #f5a34c;
+      --green: #43ad91;
+      --ink: #29334a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Tahoma, "Leelawadee UI", sans-serif;
+      background:
+        radial-gradient(circle at 8% 10%, #ffe998 0 7%, transparent 7.5%),
+        radial-gradient(circle at 92% 8%, #ffd2e3 0 9%, transparent 9.5%),
+        linear-gradient(135deg, #fff8e7, #f1efff);
+    }
+
+    header {
+      padding: 24px 16px;
+      color: #fff;
+      text-align: center;
+      background: linear-gradient(135deg, var(--navy), #6263ad);
+      border-radius: 0 0 34px 34px;
+      box-shadow: 0 10px 24px rgba(48, 54, 111, .18);
+    }
+
+    header .icon {
+      font-size: 34px;
+    }
+
+    header h1 {
+      margin: 6px 0;
+      font-size: clamp(24px, 5vw, 40px);
+    }
+
+    header p {
+      margin: 4px 0 0;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1150px;
+      margin: auto;
+      padding: 22px 14px 40px;
+    }
+
+    .menu-title {
+      margin: 0 0 16px;
+      text-align: center;
+      color: var(--navy);
+    }
+
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .topic-card {
+      min-height: 125px;
+      padding: 16px;
+      border: 0;
+      border-radius: 22px;
+      color: var(--ink);
+      background: #fff;
+      box-shadow: 0 8px 20px rgba(74, 69, 122, .11);
+      cursor: pointer;
+      text-align: left;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .topic-card:hover,
+    .topic-card:focus-visible {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(74, 69, 122, .18);
+      outline: 3px solid rgba(114, 90, 199, .2);
+    }
+
+    .topic-number {
+      display: inline-grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      margin-bottom: 8px;
+      border-radius: 13px;
+      color: #fff;
+      background: var(--topic);
+      font-weight: bold;
+    }
+
+    .topic-card h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .topic-card p {
+      margin: 5px 0 0;
+      color: #687087;
+      font-size: 13px;
+    }
+
+    .game-screen {
+      display: none;
+    }
+
+    .game-screen.active {
+      display: block;
+    }
+
+    .back-button {
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 13px;
+      color: var(--navy);
+      background: #fff;
+      box-shadow: 0 5px 14px rgba(48, 54, 111, .1);
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .game-title {
+      margin: 14px 0;
+      padding: 18px 20px;
+      border-radius: 22px;
+      color: white;
+      background: linear-gradient(135deg, var(--topic), #7770c9);
+    }
+
+    .game-title h2 {
+      margin: 4px 0 0;
+    }
+
+    .status {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin: 12px 0;
+    }
+
+    .status span {
+      padding: 8px 12px;
+      border-radius: 13px;
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(74, 69, 122, .08);
+      font-weight: bold;
+    }
+
+    .target-area {
+      position: relative;
+      height: 390px;
+      overflow: hidden;
+      border: 3px solid #e8e4ff;
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 15% 80%, rgba(255,255,255,.55) 0 9%, transparent 9.5%),
+        linear-gradient(160deg, #aee4ef, #fff2bd);
+      touch-action: manipulation;
+    }
+
+    .question-box {
+      position: absolute;
+      z-index: 4;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      min-height: 68px;
+      display: grid;
+      place-items: center;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .96);
+      box-shadow: 0 5px 14px rgba(48, 54, 111, .12);
+      font-weight: bold;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .balloon {
+      position: absolute;
+      z-index: 5;
+      width: 120px;
+      min-height: 66px;
+      display: grid;
+      place-items: center;
+      padding: 9px;
+      border: 0;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--balloon);
+      box-shadow:
+        inset -8px -10px 12px rgba(0, 0, 0, .12),
+        0 7px 12px rgba(48, 54, 111, .18);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      line-height: 1.3;
+      text-align: center;
+      animation: float 2.2s ease-in-out infinite;
+    }
+
+    .balloon::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -13px;
+      width: 2px;
+      height: 18px;
+      background: #777;
+      transform: translateX(-50%);
+    }
+
+    .balloon.correct {
+      animation: pop .35s forwards;
+    }
+
+    .balloon.wrong {
+      animation: shake .35s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes shake {
+      25% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    @keyframes pop {
+      to {
+        opacity: 0;
+        transform: scale(1.7);
+      }
+    }
+
+    .game-result {
+      min-height: 66px;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 15px;
+      background: #fff;
+      box-shadow: 0 5px 14px rgba(74, 69, 122, .08);
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .restart-button {
+      margin-top: 9px;
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 12px;
+      color: #fff;
+      background: var(--green);
+      cursor: pointer;
+      font: inherit;
+      font-weight: bold;
+    }
+
+    .progress {
+      height: 9px;
+      margin: 12px 0;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #e9e6f4;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--pink), var(--orange));
+      transition: width .25s;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding-inline: 9px;
+      }
+
+      .menu {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .topic-card {
+        min-height: 120px;
+        padding: 12px;
+      }
+
+      .topic-card h2 {
+        font-size: 14px;
+      }
+
+      .topic-card p {
+        font-size: 12px;
+      }
+
+      .target-area {
+        height: 410px;
+      }
+
+      .balloon {
+        width: 98px;
+        min-height: 62px;
+        padding: 7px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="icon">🏰🎈</div>
+    <h1>เกมยิงเป้าความรู้</h1>
+    <p>ราชาธิราช ตอน สมิงพระรามอาสา</p>
+  </header>
+
+  <main class="container">
+    <section id="menu-screen">
+      <h2 class="menu-title">เลือกหมวดเกม</h2>
+      <div id="menu" class="menu"></div>
+    </section>
+
+    <section id="game-screen" class="game-screen">
+      <button id="back-button" class="back-button" type="button">⬅ กลับไปเลือกหมวด</button>
+
+      <div id="game-title" class="game-title">
+        <div>เกมยิงลูกโป่งคำตอบ</div>
+        <h2 id="topic-title"></h2>
+      </div>
+
+      <div class="status">
+        <span>คะแนน: <b id="score">0</b></span>
+        <span>คอมโบ: <b id="combo">0</b></span>
+        <span>เวลา: <b id="timer">20</b></span>
+      </div>
+
+      <div class="progress">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+
+      <div id="target-area" class="target-area">
+        <div id="question-box" class="question-box"></div>
+      </div>
+
+      <div id="game-result" class="game-result" aria-live="polite">
+        แตะลูกโป่งที่มีคำตอบถูกต้อง!
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const colors = [
+      "#ed739f", "#725ac7", "#43ad91", "#f5a34c", "#55a4d6",
+      "#dc6969", "#8a6fc1", "#e69646", "#3d9f92", "#c86a98",
+      "#5b80be", "#806bb9", "#44a77f"
+    ];
+
+    const topics = [
+      {
+        title: "ประวัติความเป็นมา",
+        questions: [
+          ["ราชาธิราช ตอน สมิงพระรามอาสา แต่งเป็นคำประพันธ์ประเภทใด?", "บทร้อยแก้ว", ["กลอนสุภาพ", "กาพย์ยานี", "โคลงสี่สุภาพ"]],
+          ["เนื้อหามีที่มาจากเรื่องใด?", "มหายุทธสงครามในพระราชพงศาวดารรามัญ", ["มหาเวสสันดรชาดก", "อิเหนาคำฉันท์", "ลิลิตเพชรมงกุฎ"]],
+          ["ผู้โปรดเกล้าฯ ให้แต่งเรื่องคือใคร?", "พระบาทสมเด็จพระพุทธยอดฟ้าจุฬาโลกมหาราช", ["สมเด็จพระนเรศวรมหาราช", "สมเด็จพระเจ้าตากสินมหาราช", "สมเด็จพระเจ้าอยู่หัวบรมโกศ"]]
+        ]
+      },
+      {
+        title: "ประวัติผู้เรียบเรียง",
+        questions: [
+          ["เจ้าพระยาพระคลัง (หน) มีความสามารถด้านใด?", "การประพันธ์ทั้งร้อยแก้วและร้อยกรอง", ["การวาดภาพ", "การต่อเรือ", "การแกะสลัก"]],
+          ["เจ้าพระยาพระคลัง (หน) ถึงแก่อสัญกรรมใน พ.ศ. ใด?", "พ.ศ. 2348", ["พ.ศ. 2325", "พ.ศ. 2352", "พ.ศ. 2367"]],
+          ["ข้อใดเป็นผลงานสำคัญของเจ้าพระยาพระคลัง (หน)?", "ลิลิตเพชรมงกุฎ", ["พระอภัยมณี", "นิราศภูเขาทอง", "ขุนช้างขุนแผน"]]
+        ]
+      },
+      {
+        title: "จุดประสงค์ในการแต่ง",
+        questions: [
+          ["จุดประสงค์หนึ่งของการแต่งเรื่องคืออะไร?", "ให้ประโยชน์แก่พระบรมวงศานุวงศ์และข้าราชบริพาร", ["สอนการค้าขาย", "บันทึกตำรายา", "สอนการเดินเรือ"]],
+          ["เรื่องให้ข้อคิดและคติเตือนใจแก่ใคร?", "ทหารและประชาชน", ["พ่อค้าเท่านั้น", "ชาวนาเท่านั้น", "ราชทูตเท่านั้น"]],
+          ["จุดประสงค์ของเรื่องเน้นสิ่งใด?", "ประโยชน์และคติเตือนใจ", ["ความบันเทิงอย่างเดียว", "การทำอาหาร", "การทำนายอากาศ"]]
+        ]
+      },
+      {
+        title: "ลักษณะคำประพันธ์และการดำเนินเรื่อง",
+        questions: [
+          ["เรื่องแต่งเป็นคำประพันธ์แบบใด?", "บทร้อยแก้ว", ["กลอนสุภาพ", "กาพย์", "โคลง"]],
+          ["การดำเนินเรื่องมีลักษณะอย่างไร?", "เล่าเรื่องต่อเนื่องคล้ายนิทาน", ["เป็นจดหมายธุรกิจ", "เป็นบัญชีรายรับ", "เป็นข่าวสั้น"]],
+          ["ถ้อยคำ “เรารักสัตย์ยิ่งกว่าทรัพย์” สะท้อนสิ่งใด?", "การรักษาสัจจะ", ["ความโลภ", "ความประมาท", "ความอิจฉา"]]
+        ]
+      },
+      {
+        title: "ตัวละครสำคัญ",
+        questions: [
+          ["ใครเป็นทหารเอกของพระเจ้าราชาธิราช?", "สมิงพระราม", ["กามะนี", "โจเปียว", "พระเจ้าฝรั่งมังฆ้อง"]],
+          ["กามะนีมีความสามารถโดดเด่นด้านใด?", "ขี่ม้าแทงทวน", ["ยิงธนู", "พายเรือ", "แต่งโคลง"]],
+          ["ใครเป็นราชทูตของพระเจ้ากรุงต้าฉิง?", "โจเปียว", ["สมิงพระราม", "กามะนี", "พระราชธิดา"]]
+        ]
+      },
+      {
+        title: "เนื้อเรื่อง",
+        questions: [
+          ["เหตุใดสมิงพระรามจึงอาสาสู้กับกามะนี?", "เกรงว่าจีนจะยกทัพไปตีหงสาวดี", ["ต้องการเป็นกษัตริย์จีน", "ต้องการหนีไปเมืองอื่น", "ต้องการเป็นราชทูต"]],
+          ["สมิงพระรามพบจุดอ่อนของเกราะบริเวณใด?", "ใต้รักแร้และกลีบเกราะท้ายหมวก", ["หน้าอกและหน้าแข้ง", "หลังและเข่า", "แขนและเท้า"]],
+          ["เหตุใดสมิงพระรามจึงแสร้งควบม้าหนี?", "เพื่อให้ม้ากามะนีอ่อนแรง", ["เพราะยอมแพ้", "เพราะหลงทาง", "เพื่อกลับไปหาผู้คุม"]],
+          ["พระเจ้ากรุงต้าฉิงทำอย่างไรเมื่อกามะนีแพ้?", "ยกทัพกลับตามคำมั่นสัญญา", ["โจมตีอังวะ", "จับสมิงพระราม", "เปลี่ยนข้อตกลง"]],
+          ["คำพูดใดทำให้สมิงพระรามน้อยใจ?", "ลูกอ้ายเฉลยนี้กล้าหาญนัก", ["ม้าตัวนี้เก่งนัก", "จงกลับหงสาวดี", "ทหารกลับบ้าน"]]
+        ]
+      },
+      {
+        title: "คำศัพท์น่ารู้",
+        questions: [
+          ["“พยุหเสนา” หมายถึงอะไร?", "กองทัพ", ["ราชทูต", "เครื่องประดับ", "พระราชสาส์น"]],
+          ["“ธรรมยุทธ์” หมายถึงอะไร?", "การต่อสู้ตามกติกาหรือข้อตกลง", ["การค้าขาย", "การเดินทาง", "การส่งจดหมาย"]],
+          ["“สัจจะ” หมายถึงอะไร?", "ความจริงหรือการรักษาคำพูด", ["การคุมขัง", "การเร่งม้า", "กองทัพ"]]
+        ]
+      },
+      {
+        title: "คุณค่าด้านวรรณศิลป์",
+        questions: [
+          ["โวหารที่ยกตัวอย่างเพื่ออธิบายความคิดเห็นคืออะไร?", "สาธกโวหาร", ["บรรยายโวหาร", "อุปมาโวหาร", "เทศนาโวหาร"]],
+          ["โวหารที่ใช้บรรยายเหตุการณ์และรายละเอียดคืออะไร?", "บรรยายโวหาร", ["สาธกโวหาร", "อุปมาโวหาร", "ปฏิพากย์"]],
+          ["คำว่า “ดุจ” มักใช้ในโวหารใด?", "อุปมาโวหาร", ["บรรยายโวหาร", "สาธกโวหาร", "เทศนาโวหาร"]]
+        ]
+      },
+      {
+        title: "คุณค่าด้านสังคม",
+        questions: [
+          ["การรักษาสัญญาของพระเจ้ากรุงต้าฉิงสะท้อนคุณธรรมใด?", "การรักษาสัจจะ", ["ความประมาท", "ความโลภ", "ความอิจฉา"]],
+          ["การตอบแทนผู้ทำความดีความชอบเรียกว่าอะไร?", "การปูนบำเหน็จรางวัล", ["การพันธนาการ", "ธรรมยุทธ์", "พยุหเสนา"]],
+          ["ราชทูตมีหน้าที่นำสิ่งใดไปถวาย?", "พระราชสาส์นและเครื่องราชบรรณาการ", ["เกราะและทวน", "ม้าศึก", "เสบียงทหาร"]]
+        ]
+      },
+      {
+        title: "ข้อคิดจากเรื่อง",
+        questions: [
+          ["สมิงพระรามใช้สิ่งใดเอาชนะอุปสรรค?", "สติปัญญาและไหวพริบ", ["กำลังอย่างเดียว", "ความประมาท", "โชคช่วยเท่านั้น"]],
+          ["เหตุการณ์ของกามะนีเตือนเรื่องใด?", "ความประมาทอาจนำไปสู่ความสูญเสีย", ["การรักษาสัจจะ", "การส่งราชทูต", "การปูนบำเหน็จ"]],
+          ["คำกล่าวของพระมเหสีสอนให้ทำอย่างไร?", "คิดให้รอบคอบก่อนพูด", ["พูดโดยไม่คิด", "พูดให้เร็วที่สุด", "หลีกเลี่ยงการฟัง"]]
+        ]
+      },
+      {
+        title: "เกร็ดความรู้",
+        questions: [
+          ["หงสาวดีอยู่ในบริเวณประเทศใดในปัจจุบัน?", "ประเทศเมียนมา", ["ลาว", "กัมพูชา", "อินโดนีเซีย"]],
+          ["เหตุใดจึงให้ทหารเอกประลองกัน?", "เพื่อหลีกเลี่ยงการรบที่ทำให้สูญเสียมาก", ["เพื่อเลือกม้า", "เพื่อจัดงานเลี้ยง", "เพื่อแข่งขันกีฬา"]],
+          ["สมิงพระรามได้รับตำแหน่งใด?", "พระมหาอุปราช", ["ราชทูต", "ผู้คุมคุก", "เสนาบดีจีน"]]
+        ]
+      },
+      {
+        title: "ประเด็นสำคัญก่อนสอบ",
+        questions: [
+          ["เรื่องนี้แต่งเป็นรูปแบบใด?", "ร้อยแก้ว", ["กาพย์", "โคลง", "กลอนสุภาพ"]],
+          ["สมิงพระรามขอเงื่อนไขข้อใด?", "ห้ามเรียกตนว่าเชลย", ["ห้ามแต่งงาน", "ห้ามรับราชการ", "ห้ามกลับหงสาวดี"]],
+          ["พระเจ้าราชาธิราชจัดมหรสพฉลองกี่วัน?", "7 วัน 7 คืน", ["3 วัน 3 คืน", "5 วัน 5 คืน", "10 วัน 10 คืน"]]
+        ]
+      },
+      {
+        title: "คำถามชวนคิด",
+        questions: [
+          ["พระเจ้ากรุงต้าฉิงยกทัพไปอังวะเพื่ออะไร?", "ให้กามะนีประลองกับทหารเอกเมืองอื่น", ["ซื้อเสบียง", "จัดงานรื่นเริง", "ค้นหาม้า"]],
+          ["สมิงพระรามหาจุดอ่อนของเกราะอย่างไร?", "สังเกตขณะรำทวนสลับกัน", ["ถามโจเปียว", "ถอดเกราะกามะนี", "รอให้กามะนีบอก"]],
+          ["ควรระมัดระวังคำพูดเพราะเหตุใด?", "คำพูดอาจทำให้ผู้อื่นเสียใจหรือเกิดความเสียหาย", ["คำพูดไม่มีผล", "คำพูดทำให้ชนะเสมอ", "คำพูดใช้แทนการกระทำได้ทุกอย่าง"]]
+        ]
+      }
+    ];
+
+    const menuScreen = document.getElementById("menu-screen");
+    const menu = document.getElementById("menu");
+    const gameScreen = document.getElementById("game-screen");
+    const targetArea = document.getElementById("target-area");
+    const questionBox = document.getElementById("question-box");
+    const gameResult = document.getElementById("game-result");
+    const scoreText = document.getElementById("score");
+    const comboText = document.getElementById("combo");
+    const timerText = document.getElementById("timer");
+    const progressBar = document.getElementById("progress-bar");
+    const topicTitle = document.getElementById("topic-title");
+    const gameTitle = document.getElementById("game-title");
+
+    let selectedTopic = 0;
+    let questionIndex = 0;
+    let score = 0;
+    let combo = 0;
+    let bestCombo = 0;
+    let timeLeft = 20;
+    let locked = false;
+    let timerId = null;
+
+    topics.forEach((topic, index) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "topic-card";
+      card.style.setProperty("--topic", colors[index]);
+      card.innerHTML =
+        '<span class="topic-number">' + (index + 1) + '</span>' +
+        '<h2>' + topic.title + '</h2>' +
+        '<p>🎈 แตะเพื่อเริ่มเล่น</p>';
+
+      card.addEventListener("click", function () {
+        startGame(index);
+      });
+
+      menu.appendChild(card);
+    });
+
+    document.getElementById("back-button").addEventListener("click", function () {
+      stopTimer();
+      gameScreen.classList.remove("active");
+      menuScreen.style.display = "block";
+    });
+
+    function startGame(index) {
+      selectedTopic = index;
+      questionIndex = 0;
+      score = 0;
+      combo = 0;
+      bestCombo = 0;
+
+      menuScreen.style.display = "none";
+      gameScreen.classList.add("active");
+      gameTitle.style.setProperty("--topic", colors[index]);
+      topicTitle.textContent = topics[index].title;
+
+      updateStatus();
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function stopTimer() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function updateStatus() {
+      scoreText.textContent = score;
+      comboText.textContent = combo;
+      timerText.textContent = timeLeft;
+
+      const total = topics[selectedTopic].questions.length;
+      progressBar.style.width = (questionIndex / total * 100) + "%";
+    }
+
+    function renderQuestion() {
+      stopTimer();
+
+      const questions = topics[selectedTopic].questions;
+
+      if (questionIndex >= questions.length) {
+        finishGame();
+        return;
+      }
+
+      locked = false;
+      timeLeft = 20;
+      targetArea.querySelectorAll(".balloon").forEach(function (balloon) {
+        balloon.remove();
+      });
+
+      const item = questions[questionIndex];
+      questionBox.textContent =
+        "ข้อ " + (questionIndex + 1) + " / " + questions.length + " — " + item[0];
+
+      gameResult.textContent = "แตะลูกโป่งที่มีคำตอบถูกต้อง!";
+      updateStatus();
+
+      const choices = shuffle([item[1]].concat(item[2]));
+      const positions = [
+        { left: "5%", top: "48%" },
+        { left: "37%", top: "63%" },
+        { left: "69%", top: "47%" },
+        { left: "38%", top: "35%" }
+      ];
+
+      choices.forEach(function (choice, index) {
+        const balloon = document.createElement("button");
+        balloon.type = "button";
+        balloon.className = "balloon";
+        balloon.textContent = choice;
+        balloon.style.left = positions[index].left;
+        balloon.style.top = positions[index].top;
+        balloon.style.setProperty(
+          "--balloon",
+          ["#ed739f", "#725ac7", "#43ad91", "#f5a34c"][index]
+        );
+
+        balloon.addEventListener("click", function () {
+          chooseAnswer(balloon, choice, item[1]);
+        });
+
+        targetArea.appendChild(balloon);
+      });
+
+      timerId = setInterval(function () {
+        timeLeft--;
+        updateStatus();
+
+        if (timeLeft <= 0) {
+          stopTimer();
+          handleTimeout(item[1]);
+        }
+      }, 1000);
+    }
+
+    function chooseAnswer(balloon, choice, answer) {
+      if (locked) return;
+
+      if (choice === answer) {
+        locked = true;
+        stopTimer();
+
+        const pointsEarned = 100 + (combo * 20) + (timeLeft * 2);
+        score += pointsEarned;
+        combo++;
+        bestCombo = Math.max(bestCombo, combo);
+
+        balloon.classList.add("correct");
+        gameResult.textContent = "ถูกต้อง! ได้ " + pointsEarned + " คะแนน 🌟";
+        updateStatus();
+
+        setTimeout(function () {
+          questionIndex++;
+          renderQuestion();
+        }, 850);
+      } else {
+        balloon.classList.add("wrong");
+        balloon.disabled = true;
+        combo = 0;
+        score = Math.max(0, score - 20);
+        gameResult.textContent = "ยังไม่ถูก! ลองเล็งลูกโป่งคำตอบอื่น";
+        updateStatus();
+      }
+    }
+
+    function handleTimeout(answer) {
+      if (locked) return;
+
+      locked = true;
+      combo = 0;
+      gameResult.textContent = "หมดเวลา! คำตอบที่ถูกคือ: " + answer;
+      updateStatus();
+
+      setTimeout(function () {
+        questionIndex++;
+        renderQuestion();
+      }, 1400);
+    }
+
+    function finishGame() {
+      stopTimer();
+      locked = true;
+
+      targetArea.querySelectorAll(".balloon").forEach(function (balloon) {
+        balloon.remove();
+      });
+
+      questionBox.textContent = "🏆 จบเกมแล้ว!";
+      progressBar.style.width = "100%";
+      timerText.textContent = "0";
+
+      gameResult.innerHTML =
+        "คะแนนรวม: <b>" + score + "</b><br>" +
+        "คอมโบสูงสุด: <b>" + bestCombo + "</b><br>" +
+        '<button class="restart-button" type="button">เล่นอีกครั้ง</button>';
+
+      gameResult.querySelector(".restart-button").addEventListener("click", function () {
+        startGame(selectedTopic);
+      });
+    }
+
+    function shuffle(items) {
+      const result = items.slice();
+
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temporary = result[i];
+        result[i] = result[j];
+        result[j] = temporary;
+      }
+
+      return result;
+    }
+  </script>
+</body>
+</html>
